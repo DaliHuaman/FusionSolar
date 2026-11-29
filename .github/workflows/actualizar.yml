@@ -47,13 +47,11 @@ jobs:
 
       # La rama "data" guarda solo el Excel/CSV (un único commit que se reescribe; el repo no crece).
       - name: Traer histórico (rama data)
-        run: |
-          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          if git ls-remote --exit-code --heads "$REMOTE" data >/dev/null 2>&1; then
-            bash .github/scripts/reintentar.sh 3 10 git clone --depth 1 --branch data "$REMOTE" datos
-          else
-            mkdir datos && git -C datos init -q -b data && git -C datos remote add origin "$REMOTE"
-          fi
+        # Si la rama no se puede confirmar, la corrida se cancela sin escribir nada (ver .github/scripts/traer_data.sh).
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PERMITIR_DATA_NUEVA: ${{ vars.PERMITIR_DATA_NUEVA }}     # solo para la primera vez del proyecto (ver README, «Puesta en marcha»)
+        run: bash .github/scripts/traer_data.sh
 
       - name: Correo de prueba (solo si se pide al lanzar)
         if: ${{ inputs.probar_correo }}
@@ -90,14 +88,11 @@ jobs:
             bash -c 'rm -f "$FUSIONSOLAR_STATE/run.lock"; timeout 480 python run.py'
 
       - name: Guardar histórico (rama data)
+        # Compara con lo publicado y no sube si el histórico tendría menos filas; respaldo diario en data-respaldo (ver guardar_data.sh).
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          cd datos
-          git add -A
-          git -c user.name="FusionSolar Bot" -c user.email="fusionsolar-bot@users.noreply.github.com" \
-            commit -q --allow-empty --amend -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC" 2>/dev/null \
-            || git -c user.name="FusionSolar Bot" -c user.email="fusionsolar-bot@users.noreply.github.com" \
-                 commit -q -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC"
-          bash "$GITHUB_WORKSPACE/.github/scripts/reintentar.sh" 3 10 git push -q --force origin HEAD:data
+          bash .github/scripts/guardar_data.sh "Datos $(date -u +'%Y-%m-%d %H:%M') UTC"
 
       - name: Preparar dashboard web
         run: |
