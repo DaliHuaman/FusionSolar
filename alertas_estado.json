@@ -1,0 +1,42 @@
+{
+  "LC-Inv1": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-11-26 05:30:55"
+  },
+  "LC-Inv2": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-11-28 05:30:54"
+  },
+  "PL-InvA.1": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-11-29 05:31:00"
+  },
+  "PL-InvA.2": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-11-26 05:30:55"
+  },
+  "PL-InvA.3": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-03 06:01:01"
+  },
+  "PL-InvB.1": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-05 06:01:06"
+  },
+  "PL-InvB.2": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-04 17:30:58"
+  },
+  "PL-InvB.3": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-04 06:00:58"
+  },
+  "VES-Inv1": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-05 05:30:49"
+  },
+  "VES-Inv2": {
+    "en_alerta": false,
+    "ultimo_envio": "2026-12-05 05:30:49"
+  }
+}
