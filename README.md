@@ -167,8 +167,10 @@ Se envía un correo cuando la resistencia de un inversor es **≤ `porcentaje_so
 1. **Secretos**: repo → *Settings → Secrets and variables → Actions → New repository secret*.
    Crear `FUSIONSOLAR_USER` y `FUSIONSOLAR_PASSWORD` con el usuario y la contraseña del portal.
 2. **Pages** (dashboard web): *Settings → Pages → Source: GitHub Actions*.
-3. **Primera ejecución**: pestaña *Actions → "Actualizar indicadores FusionSolar" → Run workflow*.
-   Tarda unos 3–5 minutos. Si sale en verde, ya existe la rama `data` con el Excel.
+3. **Primera ejecución**: crear antes la variable `PERMITIR_DATA_NUEVA` = `1` (*Settings → Secrets and variables → Actions → Variables*; sin ella,
+   una corrida que no encuentre la rama `data` se cancela a propósito para no empezar de cero por un error de red) y luego pestaña
+   *Actions → "Actualizar indicadores FusionSolar" → Run workflow*. Tarda unos 3–5 minutos. Si sale en verde, ya existe la rama `data` con el Excel;
+   entonces **borrar la variable**.
 4. Desde ahí se ejecuta solo cada 30 min.
 
 ## Notas
@@ -181,6 +183,11 @@ Se envía un correo cuando la resistencia de un inversor es **≤ `porcentaje_so
 
 ## Mantenimiento (lo que conviene saber)
 
+- **Protección de la rama `data`** (guarda todo el histórico en un solo commit que se reescribe): `.github/scripts/traer_data.sh` nunca arranca de cero si no
+  puede confirmar la rama (un error de red ya no se confunde con «no existe»), y `guardar_data.sh` no publica si `historico.csv`, `alarmas_historicas.csv`,
+  `disponibilidad.csv` o `energia_exportada.csv` tendrían menos filas que lo publicado. Cada día se copia además a la rama `data-respaldo`.
+  Para recuperar: `git fetch origin data-respaldo`, o `python scripts/restaurar_historico.py --viejo <copia buena> --nuevo <data actual> --salida <carpeta nueva>`
+  (fusiona por clave sin pisar lo nuevo y rehace el Excel). Pruebas: `tests/test_proteccion_data.py`.
 - **Tamaño**: el Excel crece ~30 KB por día. Al llegar a 200.000 filas de la hoja *Historico* (~14 meses) se crea solo `Indicadores_FusionSolar_parte2.xlsx`; habrá que actualizar el enlace de descarga/Power BI.
 - **Cambio de diseño del Excel**: si el archivo existente tiene un diseño antiguo, se reconstruye solo desde `historico.csv` (no se pierde nada).
 - **Datos `--` del portal**: a veces FusionSolar devuelve `--` en un inversor; el recolector reintenta una vez en la misma corrida y, si persiste, guarda SIN_DATO.

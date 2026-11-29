@@ -56,13 +56,10 @@ jobs:
             || echo "::warning::No se pudieron instalar dependencias apt de Playwright (espejos Ubuntu); se continúa con las de la imagen."
 
       - name: Traer histórico (rama data)
-        run: |
-          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          if git ls-remote --exit-code --heads "$REMOTE" data >/dev/null 2>&1; then
-            bash .github/scripts/reintentar.sh 3 10 git clone --depth 1 --branch data "$REMOTE" datos
-          else
-            mkdir datos && git -C datos init -q -b data && git -C datos remote add origin "$REMOTE"
-          fi
+        # Si la rama no se puede confirmar, la corrida se cancela sin escribir nada (ver .github/scripts/traer_data.sh).
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/traer_data.sh
 
       - name: Exportar las alarmas históricas de FusionSolar
         id: extraer
@@ -90,15 +87,12 @@ jobs:
       # (Si ni siquiera se pudo traer la rama "data", la extracción se omite y aquí no se publica nada.)
       - name: Guardar histórico (rama data)
         if: ${{ always() && (steps.extraer.outcome == 'success' || steps.extraer.outcome == 'failure') }}
+        # Compara con lo publicado y no sube si el histórico tendría menos filas; respaldo diario en data-respaldo (ver guardar_data.sh).
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           test -f datos/historico.csv || { echo "::error::No hay histórico.csv en la rama data traída; no se publica nada."; exit 1; }
-          cd datos
-          git add -A
-          git -c user.name="FusionSolar Bot" -c user.email="fusionsolar-bot@users.noreply.github.com" \
-            commit -q --allow-empty --amend -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC (alarmas históricas)" 2>/dev/null \
-            || git -c user.name="FusionSolar Bot" -c user.email="fusionsolar-bot@users.noreply.github.com" \
-                 commit -q -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC (alarmas históricas)"
-          bash "$GITHUB_WORKSPACE/.github/scripts/reintentar.sh" 3 10 git push -q --force origin HEAD:data
+          bash .github/scripts/guardar_data.sh "Datos $(date -u +'%Y-%m-%d %H:%M') UTC (alarmas históricas)"
 
       - name: Capturas del portal (solo si se pidió depurar)
         if: ${{ failure() && inputs.depurar }}

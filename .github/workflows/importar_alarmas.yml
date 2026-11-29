@@ -42,10 +42,9 @@ jobs:
         run: python run.py --importar-alarmas alarmas_manuales
 
       - name: Guardar histórico (rama data)
+        # Compara con lo publicado y no sube si el histórico tendría menos filas; respaldo diario en data-respaldo (ver guardar_data.sh).
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           test -f datos/historico.csv || { echo "::error::No hay histórico.csv en la rama data; no se publica nada."; exit 1; }
-          cd datos
-          git add -A
-          git -c user.name="FusionSolar Bot" -c user.email="fusionsolar-bot@users.noreply.github.com" \
-            commit -q --allow-empty --amend -m "Datos $(date -u +'%Y-%m-%d %H:%M') UTC (alarmas manuales)"
-          bash "$GITHUB_WORKSPACE/.github/scripts/reintentar.sh" 3 10 git push -q --force origin HEAD:data
+          bash .github/scripts/guardar_data.sh "Datos $(date -u +'%Y-%m-%d %H:%M') UTC (alarmas manuales)"
