@@ -1,0 +1,29 @@
+{
+  "plantas": {
+    "LC": {
+      "filas": 287,
+      "primer_dato": "2025-02-18",
+      "relleno_completo": true,
+      "relleno_desde": "2025-01-01",
+      "revisado_hasta": "2026-12-27",
+      "ultimo_dato": "2026-12-23"
+    },
+    "PL": {
+      "filas": 796,
+      "primer_dato": "2025-09-11",
+      "relleno_completo": true,
+      "relleno_desde": "2025-01-01",
+      "revisado_hasta": "2026-12-27",
+      "ultimo_dato": "2026-12-26"
+    },
+    "VES": {
+      "filas": 122,
+      "primer_dato": "2025-09-24",
+      "relleno_completo": true,
+      "relleno_desde": "2025-01-01",
+      "revisado_hasta": "2026-12-27",
+      "ultimo_dato": "2026-12-25"
+    }
+  },
+  "ultima_corrida": "2026-12-27 16:21:05"
+}
