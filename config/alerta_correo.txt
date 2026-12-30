@@ -5,6 +5,8 @@
 #   {cantidad}    numero de inversores en el aviso
 #   {n_inversores} '1 inversor' / '3 inversores' (concuerda en singular y plural)
 #   {inversores}  resumen para el asunto, por planta: PL (InvB.2, InvB.3), VES (Inv2)
+#   {estado}      «fuera del umbral» si al menos un inversor esta en Bajo (por debajo de su umbral); si no, «cerca del umbral»
+#   {detalle}     frase de apertura con el conteo por estado (fuera del umbral / cerca), la arma el codigo
 #   {porcentaje}  porcentaje sobre el umbral configurado (config: alertas.porcentaje_sobre_umbral)
 #   {fecha_hora}  fecha y hora de la lectura (hora de Lima), dd/mm/aaaa hh:mm
 #   {recuadro}    lista (texto) / tabla (HTML) con inversor, resistencia, umbral, diferencia y estado de cada inversor
@@ -12,12 +14,12 @@
 # Un marcador mal escrito se deja tal cual en el texto (no rompe el envio).
 
 ### ASUNTO
-FusionSolar - Aislamiento cerca del umbral: {inversores}
+FusionSolar - Aislamiento {estado}: {inversores}
 
 ### CUERPO
 Estimados,
 
-La resistencia de aislamiento de {n_inversores} está a {porcentaje} % o menos por encima de su umbral. Lectura del {fecha_hora} (hora de Lima).
+{detalle} Lectura del {fecha_hora} (hora de Lima).
 
 {recuadro}
 
