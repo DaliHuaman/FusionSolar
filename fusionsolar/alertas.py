@@ -35,9 +35,8 @@ POR_DEFECTO = {
 }
 _SECCIONES = ("ASUNTO", "CUERPO")
 PLANTILLA_RESPALDO = {
-    "ASUNTO": "FusionSolar - Aislamiento cerca del umbral: {inversores}",
-    "CUERPO": "Estimados,\n\nLa resistencia de aislamiento de {n_inversores} está a {porcentaje} % o menos por encima de su "
-              "umbral. Lectura del {fecha_hora} (hora de Lima).\n\n{recuadro}\n\nDashboard: {dashboard}\n",
+    "ASUNTO": "FusionSolar - Aislamiento {estado}: {inversores}",
+    "CUERPO": "Estimados,\n\n{detalle} Lectura del {fecha_hora} (hora de Lima).\n\n{recuadro}\n\nDashboard: {dashboard}\n",
 }
 
 
@@ -250,14 +249,34 @@ def _resumen(avisos: list[dict]) -> str:
     return ", ".join(f"{p} ({', '.join(v)})" for p, v in por_planta.items())
 
 
+def _sujeto(n: int) -> str:
+    return "1 inversor" if n == 1 else f"{n} inversores"
+
+
+def _detalle(nb: int, nc: int, pct: str) -> str:
+    """Frase de apertura según el estado: fuera del umbral (Bajo) y/o cerca (<= pct % sobre el umbral)."""
+    if nb and nc:
+        return (f"{_sujeto(nb)} {'está' if nb == 1 else 'están'} fuera del umbral (por debajo de su umbral) y "
+                f"{_sujeto(nc)} {'está' if nc == 1 else 'están'} cerca (a {pct} % o menos por encima).")
+    if nb:
+        return f"{_sujeto(nb)} {'está' if nb == 1 else 'están'} fuera del umbral (resistencia por debajo de su umbral)."
+    return f"{_sujeto(nc)} {'está' if nc == 1 else 'están'} a {pct} % o menos por encima de su umbral."
+
+
 def componer(cfg: dict, avisos: list[dict], ahora: datetime) -> tuple[str, str, str]:
-    """(asunto, cuerpo_texto, cuerpo_html). Texto plano legible como respaldo; HTML con tablas e inline styles (Outlook)."""
+    """(asunto, cuerpo_texto, cuerpo_html). Texto plano legible como respaldo; HTML con tablas e inline styles (Outlook).
+    Si al menos un inversor esta por debajo de su umbral (Bajo), el asunto y el titulo dicen «fuera del umbral»."""
     c, plantilla = _cfg(cfg), cargar_plantilla(cfg)
-    datos = _Seguro(cantidad=len(avisos), n_inversores=f"{len(avisos)} inversor" + ("es" if len(avisos) != 1 else ""), inversores=_resumen(avisos), porcentaje=f"{c['porcentaje_sobre_umbral']:g}",
-                    fecha_hora=ahora.strftime("%d/%m/%Y %H:%M"), recuadro=_recuadro(avisos), dashboard=c["dashboard_url"])
+    bajo = [a for a in avisos if a["r"] < a["umbral"]]
+    estado = "fuera del umbral" if bajo else "cerca del umbral"
+    pct = f"{c['porcentaje_sobre_umbral']:g}"
+    datos = _Seguro(cantidad=len(avisos), n_inversores=f"{len(avisos)} inversor" + ("es" if len(avisos) != 1 else ""), inversores=_resumen(avisos),
+                    porcentaje=pct, fecha_hora=ahora.strftime("%d/%m/%Y %H:%M"), recuadro=_recuadro(avisos), dashboard=c["dashboard_url"],
+                    estado=estado, detalle=_detalle(len(bajo), len(avisos) - len(bajo), pct))
     asunto = " ".join(plantilla["ASUNTO"].format_map(datos).split())
     cuerpo = plantilla["CUERPO"].format_map(datos).strip() + "\n"
-    html = _html_correo(plantilla["CUERPO"].format_map(datos | {"recuadro": _MARCA}).strip(), avisos, c["dashboard_url"], asunto)
+    html = _html_correo(plantilla["CUERPO"].format_map(datos | {"recuadro": _MARCA}).strip(), avisos, c["dashboard_url"], asunto,
+                        titulo=f"Aislamiento {estado}")
     return asunto, cuerpo, html
 
 
